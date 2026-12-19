@@ -66,3 +66,5 @@ To run the script:
 pip install -r requirements.txt
 python code/TD3.py
 ```
+
+Running the notebook on Google Colab: the first two cells install the packages and the system libraries MuJoCo needs for offscreen rendering, and the imports cell sets `MUJOCO_GL=osmesa`. If you already ran the cells before the fix, restart the runtime and run them again.
