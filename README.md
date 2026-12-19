@@ -57,9 +57,10 @@ The full list of references can be found in [References](References.md).
 
 ## Code
 
-- [TD3.py](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3.py): trains the agent, saves the model as `td3_ant_v5.zip`, plots reward and episode length, and records an evaluation video.
+- [TD3.ipynb](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3.ipynb): notebook version. It trains the agent, saves the model as `td3_ant_v5.zip`, plots reward and episode length, and records an evaluation video.
+- [TD3.py](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3.py): the same code as a script.
 
-To run it:
+To run the script:
 
 ```bash
 pip install -r requirements.txt
