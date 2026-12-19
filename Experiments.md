@@ -20,6 +20,12 @@ I compared the training metrics early in training (3,000 steps) with those near 
 
 In early episodes the ant often collapsed, spun in place, or failed to move forward. By the final episodes it walked forward with coordinated leg movement. The reward and episode length curves flattened out, with less variation, after about 100,000 steps.
 
+#### Training Curves
+
+The figure below comes from a rerun of the notebook on Google Colab (CPU), about 130 episodes. The ant fails in the first 15 or so episodes, then completes full 1,000-step episodes with rewards around 900 to 1,000. The numbers in the table above are from my original run on the laptop, so they differ slightly. At about 3,000 steps this rerun logged a mean reward of about –942, and at about 117,000 steps about 837. An evaluation episode with the saved policy (no exploration noise) ended with a reward of 988.10 after the full 1,000 steps.
+
+![TD3 training curves](images/TD3%20Training%20Curves.png)
+
 #### Limitations
 
 - This is **one run**. Without several seeds, I cannot say how much the result varies.
