@@ -170,7 +170,8 @@ if abs(distances.mean()) < 1.0:
 
 # Video
 if RECORD_VIDEO:
-    eval_env = gym.make(ENV_ID, render_mode="rgb_array")
+    # camera_name="track" makes the camera follow the ant; the default camera is fixed, so a walking ant leaves the picture.
+    eval_env = gym.make(ENV_ID, render_mode="rgb_array", camera_name="track")
     obs, info = eval_env.reset()
     frames = []
     for step in range(1000):
