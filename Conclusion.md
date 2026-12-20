@@ -2,4 +2,4 @@ In this project, I trained a TD3 agent in the MuJoCo Ant-v5 environment. After 1
 
 Among the group's experiments, this repository shows that TD3 learns a stable posture under our hardware limits. It does not show that TD3 is better than the other methods, because our SAC run was stopped at only 25,000 steps and our tabular SARSA and Q-learning runs on HalfCheetah mostly ended with negative rewards, so the methods were not compared under equal conditions.
 
-Future work is to run the longer training (1,000,000 steps) that the code now uses and check, with the distance the ant travels, whether it learns to walk. After that, I would repeat the run with several seeds, add a DDPG baseline to measure the effect of TD3's changes, and try reward shaping.
+Future work is to finish the longer training (600,000 steps) that the code now uses and check, with the distance the ant travels, whether it learns to walk. After that, I would repeat the run with several seeds, add a DDPG baseline to measure the effect of TD3's changes, and try reward shaping.

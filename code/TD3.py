@@ -1,4 +1,6 @@
+import glob
 import os
+import re
 import sys
 
 # Colab and servers have no display, so MuJoCo must render offscreen.
@@ -20,13 +22,24 @@ from stable_baselines3.common.callbacks import BaseCallback, CallbackList, Check
 # First run (reported in the write-up): TOTAL_TIMESTEPS = 120_000, BUFFER_SIZE = 120_000, LEARNING_RATE = 1e-4.
 # In that run the ant learned to stay upright but did not learn to walk, so these defaults train longer.
 ENV_ID = "Ant-v5"
-TOTAL_TIMESTEPS = 1_000_000
-BUFFER_SIZE = 1_000_000       # needs roughly 1 GB of RAM
+TOTAL_TIMESTEPS = 600_000
+BUFFER_SIZE = 600_000         # needs roughly 0.6 GB of RAM
 LEARNING_RATE = 3e-4
-CHECKPOINT_EVERY = 100_000    # saves checkpoints/td3_ant_<steps>_steps.zip
+CHECKPOINT_EVERY = 50_000     # saves <SAVE_DIR>/checkpoints/td3_ant_<steps>_steps.zip
 EVAL_EPISODES = 5             # episodes used to measure reward and distance travelled
 RECORD_VIDEO = True           # set to False to skip the (slow) video rendering
-DEVICE = "cpu"                # a small MLP on MuJoCo runs fine on the CPU; a GPU gives little speed-up
+DEVICE = "auto"               # "auto" uses a GPU if there is one, otherwise the CPU (the updates run on it)
+USE_DRIVE = True              # Colab only: save everything to Google Drive so a disconnect does not lose it
+RESUME = True                 # continue from the newest checkpoint in SAVE_DIR if one exists
+SAVE_DIR = "."                # where the model, checkpoints, plot and video go (changed to Drive on Colab)
+
+if DEVICE == "auto":
+    DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+if USE_DRIVE and "google.colab" in sys.modules:
+    from google.colab import drive
+    drive.mount("/content/drive")
+    SAVE_DIR = "/content/drive/MyDrive/AntWalkingTD3"
+os.makedirs(os.path.join(SAVE_DIR, "checkpoints"), exist_ok=True)
 
 
 # Custom Callback to Track and Plot
@@ -61,6 +74,7 @@ class RewardPlotCallback(BaseCallback):
         plt.grid(True)
 
         plt.tight_layout()
+        plt.savefig(os.path.join(SAVE_DIR, "training_curves.png"), dpi=150)
         plt.show()
 
 
@@ -91,14 +105,36 @@ model = TD3(
     policy_kwargs=dict(net_arch=[400, 300])
 )
 
+# Resume from the newest checkpoint, if there is one.
+# The replay buffer is not saved in checkpoints, so it refills with new experience after a resume.
+def latest_checkpoint(folder):
+    files = glob.glob(os.path.join(folder, "td3_ant_*_steps.zip"))
+    if not files:
+        return None
+    return max(files, key=lambda f: int(re.search(r"_(\d+)_steps", f).group(1)))
+
+
+ckpt = latest_checkpoint(os.path.join(SAVE_DIR, "checkpoints")) if RESUME else None
+if ckpt:
+    model = TD3.load(ckpt, env=train_env, device=DEVICE)
+    model.action_noise = action_noise
+    print(f"Resuming from {ckpt} (at {model.num_timesteps:,} steps)")
+
 # Training
 reward_callback = RewardPlotCallback()
 checkpoint_callback = CheckpointCallback(
-    save_freq=CHECKPOINT_EVERY, save_path="checkpoints", name_prefix="td3_ant"
+    save_freq=CHECKPOINT_EVERY, save_path=os.path.join(SAVE_DIR, "checkpoints"), name_prefix="td3_ant"
 )
-model.learn(total_timesteps=TOTAL_TIMESTEPS, callback=CallbackList([reward_callback, checkpoint_callback]))
-model.save("td3_ant_v5")
-print("Model trained and saved as 'td3_ant_v5.zip'.")
+remaining = TOTAL_TIMESTEPS - model.num_timesteps
+if remaining > 0:
+    model.learn(
+        total_timesteps=remaining,
+        callback=CallbackList([reward_callback, checkpoint_callback]),
+        reset_num_timesteps=False,
+    )
+model_path = os.path.join(SAVE_DIR, "td3_ant_v5")
+model.save(model_path)
+print(f"Model trained and saved as '{model_path}.zip'.")
 
 # Plotting
 reward_callback.plot()
@@ -146,6 +182,6 @@ if RECORD_VIDEO:
             break
     eval_env.close()
 
-    video_path = "td3_ant_eval.mp4"
+    video_path = os.path.join(SAVE_DIR, "td3_ant_eval.mp4")
     iio.imwrite(video_path, np.array(frames), fps=30)
     print(f"Evaluation video saved as '{video_path}'")

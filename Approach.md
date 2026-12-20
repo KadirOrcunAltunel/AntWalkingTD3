@@ -12,11 +12,11 @@ TD3 is an off-policy actor-critic method for continuous actions. It keeps a repl
 
 I used the Stable-Baselines3 `TD3` class with an `MlpPolicy` and two hidden layers of 400 and 300 units. During training, Gaussian noise (mean 0, σ = 0.1) is added to the agent's actions to encourage exploration.
 
-In my first run the model was trained for 120,000 timesteps with a replay buffer of the same size. The learning rate was 1e-4 and τ was 0.01. (The script now defaults to 1,000,000 timesteps, a 1,000,000-step buffer and the default learning rate of 3e-4, because the first run did not learn to walk.) The agent was updated after each episode (`train_freq=(1, "episode")` with `gradient_steps=-1`). The discount factor, the policy delay and the target noise settings were left at the Stable-Baselines3 defaults. Training ran on an Apple M2 CPU with no GPU and took about an hour.
+In my first run the model was trained for 120,000 timesteps with a replay buffer of the same size. The learning rate was 1e-4 and τ was 0.01. (The script now defaults to 600,000 timesteps, a 600,000-step buffer and the default learning rate of 3e-4, because the first run did not learn to walk.) The agent was updated after each episode (`train_freq=(1, "episode")` with `gradient_steps=-1`). The discount factor, the policy delay and the target noise settings were left at the Stable-Baselines3 defaults. Training ran on an Apple M2 CPU with no GPU and took about an hour.
 
 #### Tracking Progress
 
-A small callback in `TD3.py` records the reward and length of every training episode, and plots them at the end. After training, the script evaluates the learned policy over several episodes, reporting both the reward and the forward distance the ant travels (reward alone cannot tell walking from standing), and then saves a video. It also saves a checkpoint every 100,000 steps. I also looked at the actor loss and critic loss printed by Stable-Baselines3:
+A small callback in `TD3.py` records the reward and length of every training episode, and plots them at the end. After training, the script evaluates the learned policy over several episodes, reporting both the reward and the forward distance the ant travels (reward alone cannot tell walking from standing), and then saves a video. It also saves a checkpoint every 50,000 steps, can resume from the newest one, and uses a GPU automatically when one is available. I also looked at the actor loss and critic loss printed by Stable-Baselines3:
 
 - **Mean episode reward** and **mean episode length** show whether the ant is learning to walk and avoid falling.
 - **Actor loss** is the negative Q-value of the actor's actions. A falling actor loss means the policy is choosing actions the critic rates higher.

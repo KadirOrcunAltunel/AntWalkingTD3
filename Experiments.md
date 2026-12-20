@@ -37,7 +37,7 @@ The figure below comes from a rerun of the notebook on Google Colab (CPU), about
 - I did **not tune hyperparameters**, and the same settings might not work as well on other environments.
 - **The ant did not learn to walk** in this run. Reward alone did not show this; the video did.
 - The evaluation was a single episode with the saved policy, plus the video. The updated script measures the forward distance over several episodes.
-- Training on a CPU limited how long I could train. A run of 1 million steps, which the script now uses by default, takes hours on a CPU. A GPU would not speed it up much, because MuJoCo runs on the CPU and the network is small.
+- Training on a CPU limited how long I could train: a laptop run took about 1 hour for 120,000 steps, and a CPU run on Colab managed about 31 steps per second. The network updates dominate the time, so a GPU runtime should be faster.
 
 #### Lessons Learned
 

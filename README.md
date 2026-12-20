@@ -4,7 +4,7 @@ This repository contains my implementation and results for **TD3 (Twin Delayed D
 
 ## Status
 
-In my first run (120,000 steps) the agent **learned to stay upright for full episodes but did not learn to walk**. In the evaluation video the ant stands almost still. The training reward looks good (about +860), but in Ant-v5 the ant earns roughly +1 per step just for staying upright, so a full 1,000-step episode scores about 1,000 even without moving. The code now defaults to a longer run (1,000,000 steps) and also measures how far the ant travels. Results of that longer run are not in this repository yet.
+In my first run (120,000 steps) the agent **learned to stay upright for full episodes but did not learn to walk**. In the evaluation video the ant stands almost still. The training reward looks good (about +860), but in Ant-v5 the ant earns roughly +1 per step just for staying upright, so a full 1,000-step episode scores about 1,000 even without moving. The code now defaults to a longer run (600,000 steps) and also measures how far the ant travels. Results of that longer run are not in this repository yet.
 
 ## Overview
 
@@ -26,8 +26,8 @@ I trained TD3 using the Stable-Baselines3 implementation with an MLP policy (two
 
 | Setting | First run (reported below) | Current script default |
 |---|---|---|
-| Total timesteps | 120,000 | 1,000,000 |
-| Replay buffer size | 120,000 | 1,000,000 |
+| Total timesteps | 120,000 | 600,000 |
+| Replay buffer size | 120,000 | 600,000 |
 | Learning rate | 1e-4 | 3e-4 |
 | Batch size | 256 | 256 |
 | τ (soft target update) | 0.01 | 0.01 |
@@ -53,7 +53,7 @@ Training metrics at the start and end of training are in [Experiments](Experimen
 
 ## Future Work
 
-- Run the longer (1,000,000-step) training and check, using distance travelled, whether the ant learns to walk.
+- Finish the longer (600,000-step) training and check, using distance travelled, whether the ant learns to walk.
 - Repeat the experiment with several random seeds and report the spread.
 - Add a DDPG baseline to measure what TD3's changes contribute.
 - Try reward shaping (for example, penalties for falling or excessive torque).
@@ -64,7 +64,7 @@ The full list of references can be found in [References](References.md).
 
 ## Code
 
-- [TD3.ipynb](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3.ipynb): notebook with the current settings (1,000,000 steps, checkpoints, distance-travelled evaluation). Its outputs will be added after the longer run.
+- [TD3.ipynb](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3.ipynb): notebook with the current settings (600,000 steps, GPU if available, saving to Google Drive, resume, distance-travelled evaluation). Its outputs will be added after the longer run.
 - [TD3_first_run_120k.ipynb](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3_first_run_120k.ipynb): the notebook from my first run, with its logs and training curves.
 - [TD3.py](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3.py): the same code as the current notebook, as a script.
 
@@ -75,4 +75,4 @@ pip install -r requirements.txt
 python code/TD3.py
 ```
 
-Running on Google Colab: the first two cells install the packages and the system libraries MuJoCo needs for offscreen rendering, and the script sets `MUJOCO_GL=osmesa`. If you already ran the cells before that setting was in place, restart the runtime and run them again. Training for 1,000,000 steps takes hours on a CPU.
+Running on Google Colab: the first two cells install the packages and the system libraries MuJoCo needs for offscreen rendering, and the script sets `MUJOCO_GL=osmesa`. If you already ran the cells before that setting was in place, restart the runtime and run them again. On a Colab GPU runtime, the script uses the GPU automatically and saves checkpoints, the model, the curves and the video to a Google Drive folder named `AntWalkingTD3`, and if the session disconnects, running it again resumes from the newest checkpoint. The replay buffer is not saved, so it refills after a resume.
