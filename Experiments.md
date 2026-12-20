@@ -21,7 +21,17 @@ The table shows the training metrics at several points in the run. Reward and le
 
 #### Evaluation
 
-The trained policy (no exploration noise) was run for one full 1,000-step episode and scored a total reward of **2,402**. The video of that kind of episode, recorded with a camera that follows the ant, is [td3_ant_walking.mp4](images/td3_ant_walking.mp4). In it, the ant moves steadily with its body held off the ground.
+The trained policy (no exploration noise) was run for 10 full episodes, each starting from a different random seed (0 to 9), and the reward and the distance travelled along the x axis were recorded (`code/evaluate.py`):
+
+| Measure | Mean | Range over 10 episodes |
+|---|---|---|
+| Total reward | 2,331 | 2,252 to 2,388 |
+| Forward distance | 83.3 m | 79.7 to 86.0 m |
+| Episode length | 1,000 steps | all episodes ran the full 1,000 steps |
+
+An ant that only stands upright earns about 1,000 per episode and travels no distance, so the policy is walking. 1,000 steps is 50 seconds of simulated time, so the ant moves at about 1.7 m/s. The single-episode check at the end of the notebook scored 2,402, which is within the range above.
+
+The video [td3_ant_walking.mp4](images/td3_ant_walking.mp4) shows one evaluation episode, recorded with a camera that follows the ant. In it, the ant moves steadily with its body held off the ground.
 
 #### Training Curves
 
@@ -34,8 +44,7 @@ The figure shows the reward and length of every training episode. The reward cli
 - This is **one run**. Without several seeds, I cannot say how much the result varies.
 - There is **no DDPG baseline** here, so these results do not show how much TD3's changes helped.
 - I did **not tune hyperparameters**, and the same settings might not work as well on other environments.
-- I did **not measure the forward distance** in this run. The evidence that the ant walks is the reward, which is well above what standing earns, and the video.
-- The evaluation is a **single episode**, so the score of 2,402 is one sample.
+- The evaluation covers **10 episodes of one trained model**, so it shows how steady that model is, not how much training runs differ from each other.
 - The settings differ from the other experiments in the group project (parallel environments, larger batch, more updates per step), so the results should not be compared with them directly.
 
 #### Lessons Learned

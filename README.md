@@ -16,7 +16,7 @@ I trained TD3 using the Stable-Baselines3 implementation with an MLP policy (two
 1. **Environment**: `Ant-v5` from Gymnasium (MuJoCo), 8 environments running in parallel, 1,000 steps per episode at most.
 2. **Algorithm**: TD3 with twin critics, delayed policy updates and target policy smoothing.
 3. **Training**: 500,000 timesteps on a Google Colab L4 GPU, which took about 31 minutes.
-4. **Evaluation**: a 1,000-step episode with the trained policy, recorded on video.
+4. **Evaluation**: 10 full episodes with the trained policy, measuring reward and forward distance, plus a recorded video.
 
 ## Hyperparameters
 
@@ -38,7 +38,7 @@ All other TD3 settings (discount factor, policy delay, target noise) are the Sta
 ## Key Findings
 
 - The ant learned to walk. Mean training reward rose from about **–40** early in training (12k steps) to about **1,970** at the end (500k steps), and the average episode length rose from 125 to 953 steps (the cap is 1,000).
-- The trained policy scored **2,402** in a full 1,000-step evaluation episode. An ant that only stands upright earns about 1,000 in this environment, so most of the extra reward comes from moving forward.
+- In 10 evaluation episodes the trained policy scored a mean reward of **2,331** (range 2,252 to 2,388) and moved about **83 m forward** in each (range 80 to 86 m), staying upright for all 1,000 steps. That is about 1.7 m/s, since 1,000 steps is 50 seconds of simulated time. An ant that only stands upright earns about 1,000 in this environment and goes nowhere.
 - The evaluation video, recorded with a camera that follows the ant, shows it moving steadily with its body held off the ground: [td3_ant_walking.mp4](images/td3_ant_walking.mp4).
 - Reward was still rising at the end of training, so a longer run would probably improve it.
 
@@ -54,7 +54,6 @@ Training metrics over the course of the run are in [Experiments](Experiments.md)
 ## Future Work
 
 - Repeat the experiment with several random seeds and report the spread.
-- Measure the forward distance travelled as well as the reward.
 - Add a DDPG baseline to measure what TD3's changes contribute.
 - Try reward shaping (for example, penalties for falling or excessive torque).
 
@@ -66,12 +65,14 @@ The full list of references can be found in [References](References.md).
 
 - [TD3_500k_run.ipynb](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3_500k_run.ipynb): the notebook for the main run, saved with its outputs.
 - [TD3.py](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/TD3.py): the same code as a script.
+- [evaluate.py](https://github.com/KadirOrcunAltunel/AntWalkingTD3/blob/main/code/evaluate.py): loads the trained model in `models/td3_ant_v5.zip` and measures reward and forward distance over 10 episodes.
 
 To run the script:
 
 ```bash
 pip install -r requirements.txt
 python code/TD3.py
+python code/evaluate.py    # measures the trained model in models/
 ```
 
 The run used a Google Colab L4 GPU. On Colab, run the notebook with a GPU runtime (Runtime > Change runtime type). The code renders video offscreen with `MUJOCO_GL=egl`.
